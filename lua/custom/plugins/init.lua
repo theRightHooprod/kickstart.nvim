@@ -3,72 +3,12 @@
 --
 -- See the kickstart.nvim README for more information
 
-return {
-  {
-    'goolord/alpha-nvim',
-    dependencies = {
-      'echasnovski/mini.icons',
-    },
-    config = function()
-      local alpha = require 'alpha'
-      local dashboard = require 'alpha.themes.dashboard'
-
-      dashboard.section.header.val = {
-        '█████████             ████████████████',
-        '████████                ██████████████',
-        '███████                   ████████████',
-        '██████                  ██████████████',
-        '██████    ██  █████████  █████████████',
-        '█████  █ █████████████████████████████',
-        '██████ ████                     ██████',
-        '████               █ █                ',
-        '██         █      █████               ',
-        '           ██     ██  ██              ',
-        '          █   ██   ██ ██              ',
-        '            █  █████████             █',
-        '            ████████████         █████',
-        '             ██████████ █    █    ████',
-        '              █ ██████   █ ████    ███',
-        '              ██ █  █    █ █   █   ███',
-        '███████    ██   ██     ███ █   █     █',
-        '████████   ██  █ ███   ███ ███ ██     ',
-        '█████████  █    █ ███   █  ██████     ',
-        '█████████   ██ ███          ██   █    ',
-      }
-
-      dashboard.section.buttons.val = {
-        dashboard.button('r', '  > Recent', ':Telescope oldfiles<CR>'),
-        dashboard.button('s', ' > Settings', ':e $MYVIMRC<CR>'),
-      }
-
-      alpha.setup(dashboard.opts)
-    end,
-  },
-  {
-    'nvim-flutter/flutter-tools.nvim',
-    config = {
-      dev_log = {
-        focus_on_open = false,
-      },
-      decorations = {
-        statusline = {
-          app_version = true,
-          device = true,
-          project_config = false,
-        },
-      },
-      widget_guides = {
-        enabled = true,
-      },
-      dependencies = {
-        'nvim-lua/plenary.nvim',
-        'stevearc/dressing.nvim',
-      },
-    },
-  },
-  -- {
-  --   'pmizio/typescript-tools.nvim',
-  --   dependencies = { 'nvim-lua/plenary.nvim', 'neovim/nvim-lspconfig' },
-  --   opts = {},
-  -- },
-}
+-- Iterate over all Lua files in the plugins directory and load them.
+-- `vim.fs.dir()` iteration order is unspecified and must not be relied upon.
+local plugins_dir = vim.fs.joinpath(vim.fn.stdpath 'config', 'lua', 'custom', 'plugins')
+for file_name, type in vim.fs.dir(plugins_dir, { follow = true }) do
+  if (type == 'file' or type == 'link') and file_name:match '%.lua$' and file_name ~= 'init.lua' then
+    local module = file_name:gsub('%.lua$', '')
+    require('custom.plugins.' .. module)
+  end
+end
